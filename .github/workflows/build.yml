@@ -42,6 +42,7 @@ jobs:
           done
           docker logs rsshub-smoke
           docker logs rsshub-smoke | grep -q "CookieCloud loaded."
+          docker logs rsshub-smoke | grep -q "\[SourceLink\] patched"
           curl -fsS http://127.0.0.1:1200/ | grep -q "RSSHub"
           docker rm -f rsshub-smoke
 
