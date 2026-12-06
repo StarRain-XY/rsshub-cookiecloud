@@ -22,12 +22,24 @@ jobs:
           echo "IMAGE=ghcr.io/${OWNER}/rsshub-cookiecloud" >> "$GITHUB_ENV"
           echo "SHA_TAG=sha-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build Docker image
-        run: |
-          docker build -t "${IMAGE}:latest" -t "${IMAGE}:${SHA_TAG}" .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ env.SHA_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Smoke test CookieCloud hook and RSSHub startup
         run: |
+          START_TS=$(date +%s)
           docker run -d --name rsshub-smoke -p 1200:1200 \
             -e COOKIE_CLOUD_HOST=http://127.0.0.1:8088 \
             -e COOKIE_CLOUD_UUID=smoke-test \
@@ -36,6 +48,8 @@ jobs:
             "${IMAGE}:latest"
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:1200/ >/dev/null 2>&1; then
+              END_TS=$(date +%s)
+              echo "RSSHub ready in $((END_TS - START_TS))s"
               break
             fi
             sleep 1
