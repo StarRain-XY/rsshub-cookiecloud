@@ -1,4 +1,4 @@
-const SOURCE_LINK_NAMESPACES = ['weibo', 'bilibili'];
+const SOURCE_LINK_NAMESPACES = ['weibo', 'bilibili', 'youtube'];
 
 function escapeHtml(str) {
     return String(str)
@@ -75,7 +75,7 @@ export function patchSourceLinks(routes) {
         }
     }
     if (count === 0) {
-        throw new Error('[SourceLink] failed to patch any weibo/bilibili routes');
+        throw new Error('[SourceLink] failed to patch any weibo/bilibili/youtube routes');
     }
     console.log(`[SourceLink] patched ${count} routes for ${SOURCE_LINK_NAMESPACES.join(', ')}.`);
 }
